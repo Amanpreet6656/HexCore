@@ -81,4 +81,4 @@ Then open `http://localhost:8000` in your browser (or use the **Live Server** ex
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE) for details.
