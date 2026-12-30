@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run CPU, assembler, and preset self-tests
+        run: |
+          node --input-type=module -e "
+            import { runSelfTests } from './js/tests.js';
+            const res = runSelfTests();
+            console.log('Self-tests:', res.passed + '/' + res.total, 'passed');
+            for (const r of res.results) console.log((r.ok ? 'PASS' : 'FAIL'), '-', r.name, r.detail || '');
+            if (res.failed > 0) process.exit(1);
+          "
