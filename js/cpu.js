@@ -10,11 +10,11 @@ export class CPU {
     constructor() {
         this.memory = new Uint8Array(MEMORY_SIZE);
         this.regs = new Uint16Array(4);
-        this.pc = PROGRAM_START,
-        this.sp = STACK_START,
+        this.pc = PROGRAM_START;
+        this.sp = STACK_START;
         this.flags = { Z: false, C: false };
         this.halted = false;
-        this.cycles = 0,
+        this.cycles = 0;
         this.lastInstruction = 'READY';
         this.error = null;
     }
@@ -140,8 +140,34 @@ step() {
             this.lastInstruction = `ADD ${REG_NAMES[dst]}, ${REG_NAMES[src]}`;
             break;
         }
-        // (SUB_IMM and SUB_REG follow the exact same pattern with minus "-")
-        // (CMP_IMM and CMP_REG call setMathFlags(a - b) WITHOUT saving the result)
+        case OPCODES.SUB_IMM: {
+            const reg = this.readByte() & 0x03;
+            const val = this.readUint16();
+            this.regs[reg] = this.setMathFlags(this.regs[reg] - val);
+            this.lastInstruction = `SUB ${REG_NAMES[reg]}, ${val}`;
+            break;
+        }
+        case OPCODES.SUB_REG: {
+            const dst = this.readByte() & 0x03;
+            const src = this.readByte() & 0x03;
+            this.regs[dst] = this.setMathFlags(this.regs[dst] - this.regs[src]);
+            this.lastInstruction = `SUB ${REG_NAMES[dst]}, ${REG_NAMES[src]}`;
+            break;
+        }
+        case OPCODES.CMP_IMM: {
+            const reg = this.readByte() & 0x03;
+            const val = this.readUint16();
+            this.setMathFlags(this.regs[reg] - val);
+            this.lastInstruction = `CMP ${REG_NAMES[reg]}, ${val}`;
+            break;
+        }
+        case OPCODES.CMP_REG: {
+            const dst = this.readByte() & 0x03;
+            const src = this.readByte() & 0x03;
+            this.setMathFlags(this.regs[dst] - this.regs[src]);
+            this.lastInstruction = `CMP ${REG_NAMES[dst]}, ${REG_NAMES[src]}`;
+            break;
+        }
 
         // 3. JUMPS (change this.pc to jump around the program)
         case OPCODES.JMP: {
@@ -156,7 +182,18 @@ step() {
             this.lastInstruction = `JZ 0x${addr.toString(16).toUpperCase().padStart(4, '0')}`;
             break;
         }
-        // (JNZ jumps if !this.flags.Z; JC jumps if this.flags.C)
+        case OPCODES.JNZ: { // Only jump if Zero flag is false
+            const addr = this.readUint16() & 0x0fff;
+            if (!this.flags.Z) this.pc = addr;
+            this.lastInstruction = `JNZ 0x${addr.toString(16).toUpperCase().padStart(4, '0')}`;
+            break;
+        }
+        case OPCODES.JC: { // Only jump if Carry flag is true
+            const addr = this.readUint16() & 0x0fff;
+            if (this.flags.C) this.pc = addr;
+            this.lastInstruction = `JC 0x${addr.toString(16).toUpperCase().padStart(4, '0')}`;
+            break;
+        }
 
         // 4. STACK & FUNCTIONS (PUSH, POP, CALL, RET)
         case OPCODES.PUSH: {
@@ -194,9 +231,32 @@ step() {
             this.lastInstruction = `AND ${REG_NAMES[reg]}, ${val}`;
             break;
         }
-        // (SHL_IMM shifts left: (regs[reg] << val) & 0xffff)
-        // (SHR_IMM shifts right: (regs[reg] >>> val) & 0xffff)
-        // (RAND sets regs[reg] = Math.floor(Math.random() * 256))
+        case OPCODES.SHL_IMM: {
+            const reg = this.readByte() & 0x03;
+            const val = this.readUint16();
+            this.regs[reg] = val >= 16 ? 0 : (this.regs[reg] << val) & 0xffff;
+            this.flags.Z = this.regs[reg] === 0;
+            this.flags.C = false;
+            this.lastInstruction = `SHL ${REG_NAMES[reg]}, ${val}`;
+            break;
+        }
+        case OPCODES.SHR_IMM: {
+            const reg = this.readByte() & 0x03;
+            const val = this.readUint16();
+            this.regs[reg] = val >= 16 ? 0 : (this.regs[reg] >>> val) & 0xffff;
+            this.flags.Z = this.regs[reg] === 0;
+            this.flags.C = false;
+            this.lastInstruction = `SHR ${REG_NAMES[reg]}, ${val}`;
+            break;
+        }
+        case OPCODES.RAND: {
+            const reg = this.readByte() & 0x03;
+            this.regs[reg] = Math.floor(Math.random() * 256);
+            this.flags.Z = this.regs[reg] === 0;
+            this.flags.C = false;
+            this.lastInstruction = `RAND ${REG_NAMES[reg]}`;
+            break;
+        }
 
         case OPCODES.HALT:
             this.halted = true;

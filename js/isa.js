@@ -19,7 +19,7 @@ export const REG_NAMES = ['A', 'B', 'C', 'D'];
 export const OPCODES = {
     NOP: 0x00,
     LOAD_IMM: 0x01,
-    MOV: 0X02,
+    MOV: 0x02,
     LOADM: 0x03,
     STOREM: 0x04,
     ADD_IMM: 0x05,
