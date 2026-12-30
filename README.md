@@ -2,6 +2,8 @@
 
 A virtual CPU, two-pass assembler, live hardware debugger, and 32x32 memory-mapped pixel display built from scratch using pure HTML, CSS, and Vanilla JavaScript. Zero frameworks, zero build tools, zero external dependencies.
 
+**Live Demo:** [amanpreet6656.github.io/HexCore](https://amanpreet6656.github.io/HexCore/)
+
 ## What It Does
 
 HexCore simulates a complete 4KB computer inside the browser so you can write assembly code, inspect every byte of RAM and register state per clock cycle, and render graphics directly through memory-mapped Video RAM.
@@ -9,12 +11,13 @@ HexCore simulates a complete 4KB computer inside the browser so you can write as
 ### Key Features
 
 - **Virtual CPU (`cpu.js`)**: Fetch-decode-execute cycle with 4 general-purpose 16-bit registers (`A`, `B`, `C`, `D`), Program Counter (`PC`), Stack Pointer (`SP`), and status flags (`Z`, `C`).
-- **Two-Pass Assembler (`assembler.js`)**: Compiles human-readable assembly with labels (`loop:`, `JMP loop`), hex/decimal literals, and line-numbered syntax errors into raw machine bytes.
+- **Two-Pass Assembler (`assembler.js`)**: Compiles human-readable assembly with labels (`loop:`, `JMP loop`), hex/binary/decimal literals, and line-numbered syntax errors into raw machine bytes.
 - **Live Hardware Debugger (`ui.js`)**: Real-time register cards, flag indicators, and a live Memory Hex Grid highlighting the active `PC` address.
 - **Memory-Mapped I/O**:
-  - **32x32 Pixel Display**: Writing color values (`0` to `15`) into Video RAM (`0x0C00` to `0x0FFF`) renders pixels directly onto the canvas.
-  - **Keyboard Register**: Key presses are written to `0x0BFF` so assembly programs can read real-time player input.
-- **Variable Clock Speed**: Step one instruction at a time in slow motion or run batched cycles at full speed for interactive games.
+  - **32x32 Pixel Display**: Writing color values (`0` to `15`) into Video RAM (`0x0C00` to `0x0FFF`) renders pixels directly onto the canvas via `ImageData`.
+  - **Keyboard Register**: Key presses (WASD / Arrows / Space) are written to `0x0BFF` so assembly programs can read real-time player input.
+- **Variable Clock Speed**: Step one instruction at a time in slow motion (1 Hz) or run batched cycles at up to 100 kHz for interactive games.
+- **Built-in Presets & Self-Tests**: Includes Matrix Rain, 16-Color Diagonal Gradient, Pixel Painter, playable Snake, URL hash sharing, and 16 CPU/assembler self-tests.
 
 ## Memory Map (4KB / 4,096 Bytes)
 
@@ -30,7 +33,7 @@ HexCore simulates a complete 4KB computer inside the browser so you can write as
 | Category | Instructions |
 | :--- | :--- |
 | **Data** | `LOAD`, `MOV`, `LOADM`, `STOREM` |
-| **Math & Logic** | `ADD`, `SUB`, `CMP` |
+| **Math & Bitwise** | `ADD`, `SUB`, `CMP`, `AND`, `SHL`, `SHR`, `RAND` |
 | **Branching** | `JMP`, `JZ`, `JNZ`, `JC` |
 | **Stack & Control** | `PUSH`, `POP`, `CALL`, `RET`, `NOP`, `HALT` |
 
@@ -47,19 +50,19 @@ HALT
 ## Project Structure
 
 ```text
-hexcore/
+HexCore/
 ├── index.html          # Main workbench layout
 ├── favicon.svg         # Tab icon
 ├── css/
 │   └── style.css       # Hardware workbench theme and grid layout
 └── js/
-    ├── isa.js          # Shared opcodes and register definitions
+    ├── isa.js          # Shared opcodes, memory map, and palette
     ├── cpu.js          # Virtual CPU core (RAM, registers, flags, step loop)
     ├── assembler.js    # Two-pass assembly compiler
-    ├── presets.js      # Built-in demo programs
+    ├── presets.js      # Built-in demo programs (Matrix, Gradient, Painter, Snake)
     ├── ui.js           # Hex grid, register view, and VRAM canvas renderer
     ├── main.js         # Clock loop, controls, keyboard input, URL sharing
-    └── tests.js        # CPU and assembler sanity checks
+    └── tests.js        # CPU, assembler, and preset sanity checks
 ```
 
 ## Running Locally
@@ -78,4 +81,4 @@ Then open `http://localhost:8000` in your browser (or use the **Live Server** ex
 
 ## License
 
-MIT
+Apache-2.0 — see [LICENSE](LICENSE) for details.
