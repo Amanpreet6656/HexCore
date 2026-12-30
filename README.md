@@ -4,6 +4,8 @@ A virtual CPU, two-pass assembler, live hardware debugger, and 32x32 memory-mapp
 
 **Live Demo:** [amanpreet6656.github.io/HexCore](https://amanpreet6656.github.io/HexCore/)
 
+![HexCore running Matrix Rain in the browser workbench with live registers, hex inspector, and 32x32 VRAM display](assets/hexcore-preview.png)
+
 ## What It Does
 
 HexCore simulates a complete 4KB computer inside the browser so you can write assembly code, inspect every byte of RAM and register state per clock cycle, and render graphics directly through memory-mapped Video RAM.
